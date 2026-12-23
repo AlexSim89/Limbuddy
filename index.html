@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lingo Buddy</title>
+<meta name="claude:search" content="A game-like language learning app for Romanian, Spanish, French and Italian. Play short daily lessons, keep a streak, earn XP and cheer along with Miri, an animated hedgehog. A bright, friendly lesson path with a coral and plum look.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff6ef;--card:#fff;--ink:#3b2547;--line:#ecd9d3;--green:#ff7a66;--dark:#c94a3c;--red:#d93036;--good:#347d0c;--okbg:#dcf8c6;--nobg:#ffe0e1;--blue:#1899d6;--sel:#ddf3ff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#21162c;--card:#32223f;--ink:#fbeefa;--line:#55406a;--good:#93e064;--red:#ff7a7e;--okbg:#1f3822;--nobg:#42242a;--sel:#173d50;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#21162c;--card:#32223f;--ink:#fbeefa;--line:#55406a;--good:#93e064;--red:#ff7a7e;--okbg:#1f3822;--nobg:#42242a;--sel:#173d50;color-scheme:dark}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 17px/1.4 Fredoka,system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:14px 16px 24px;text-align:center}
+h1,h2{margin:12px 0;font-weight:900;line-height:1.25}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:11px 16px}
+button{cursor:pointer;border-bottom-width:5px;font-weight:800}button:active:enabled{transform:translateY(3px);border-bottom-width:2px}
+button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.go{background:var(--green);border:0;border-bottom:5px solid var(--dark);color:#35100b;width:100%;margin-top:12px;font-weight:900}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
+.stats{justify-content:space-between;padding-bottom:10px;border-bottom:2px solid var(--line);font-weight:900}
+.banner{background:var(--green);color:#35100b;border-radius:16px;padding:12px 16px;text-align:left;font-size:20px;font-weight:900;border-bottom:5px solid var(--dark);margin:12px 0}
+.opts{display:grid;gap:10px;margin:18px 0}.sel{border-color:var(--blue);background:var(--sel)}
+.step{margin:12px 0;transform:translateX(var(--x))}.step small{display:block;margin-top:8px;font-size:15px}
+.node{width:78px;height:70px;border-radius:50%;font-size:28px;border:0;border-bottom:8px solid var(--dark);background:var(--green);color:#fff}
+.node.done{background:#ffc800;border-color:#c99a00}.node:disabled{background:var(--line);border-color:#9996;opacity:1}
+.now{box-shadow:0 0 0 6px var(--bg),0 0 0 11px var(--line)}
+.bar{height:16px;background:var(--line);border-radius:9px;overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--green);border-radius:9px;transition:width .3s}
+.foot{position:sticky;bottom:0;background:var(--bg);margin:16px -16px 0;padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--line)}
+.foot.ok{background:var(--okbg)}.foot.bad{background:var(--nobg)}.foot svg{width:72px;height:72px}
+svg{width:140px;height:140px}@media(prefers-reduced-motion:reduce){.hop{animation:none}.bar i{transition:none}}
+.say{font-weight:800}.slot{min-height:62px;border-bottom:2px solid var(--line);padding:6px 0;margin:14px 0}
+.banner{background:none;color:var(--ink);border:0;padding:0;text-align:center}
+.bubble{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 16px;margin:4px 0}
+.trail{display:grid;gap:22px}.stop{position:relative;display:flex;gap:14px;align-items:center;text-align:left;width:82%;border-radius:40px 18px}
+.stop:nth-child(even){justify-self:end;border-radius:18px 40px}.stop+.stop::before{content:"";position:absolute;left:50%;top:-25px;height:22px;border-left:5px dotted var(--green)}
+.stop i{font-style:normal;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--line);flex:none}
+.stop small{display:block;font-weight:500;font-size:13px}.stop.now{border-color:var(--green)}.now i{background:var(--green);color:#35100b}.done i{background:#f5b700;color:#3b2547}
+.miri{overflow:visible;cursor:pointer}.miri g,.shade{transform-box:fill-box;transform-origin:50% 100%}
+.body{animation:breathe 3s ease-in-out infinite}.miri .eyes{transform-origin:center;animation:blink 4s infinite}
+.miri .arm{transform-origin:0 100%;animation:wave 4s ease-in-out infinite}.miri.sad .body{animation:droop 3s ease-in-out infinite}.miri.sad .arm{animation:none}
+.miri.hop .body{animation:jump .8s cubic-bezier(.3,.7,.4,1)}.spark{animation:pop 1s ease-out both}.miri .spark{transform-origin:center}
+#app>*{animation:enter .25s ease-out both}#app>.foot{animation:none}
+@keyframes breathe{50%{transform:scale(1.03,.97)}}@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}68%,84%{transform:rotate(-28deg)}76%,92%{transform:rotate(6deg)}}
+@keyframes droop{0%,100%{transform:scale(1.04,.93)}50%{transform:scale(1.06,.9)}}
+@keyframes jump{15%{transform:scale(1.12,.85)}45%{transform:translateY(-24px) scale(.94,1.08)}75%{transform:scale(1.08,.9)}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}50%{opacity:1}to{opacity:0;transform:scale(1.3)}}
+@keyframes enter{from{opacity:0;translate:0 8px}}
+@media(prefers-reduced-motion:reduce){.miri *,#app>*{animation:none!important}.spark{display:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const P=s=>s.split(";").map(x=>x.split("|"));
+const C={
+ro:{name:"Romanian",voice:"ro-RO",units:[
+["Hello",P("Bună|Hi;Bună dimineața|Good morning;Bună seara|Good evening;La revedere|Goodbye;Noapte bună|Good night;Pa|Bye")],
+["Manners",P("Mulțumesc|Thank you;Te rog|Please;Da|Yes;Nu|No;Îmi pare rău|I am sorry;Cu plăcere|You are welcome")],
+["About me",P("Mă numesc Ana|My name is Ana;Ce mai faci?|How are you?;Sunt bine|I am fine;Nu înțeleg|I do not understand;Vorbești engleză?|Do you speak English?")],
+["Food",P("apă|water;pâine|bread;brânză|cheese;un măr|an apple;Vreau o cafea|I want a coffee;Poftă bună|Enjoy your meal")],
+["Family",P("mama|mom;tata|dad;sora|sister;fratele|brother;bunica|grandma;Aceasta este familia mea|This is my family")],
+["Numbers",P("unu|one;doi|two;trei|three;patru|four;cinci|five;zece|ten")],
+["Around town",P("Unde este gara?|Where is the station?;la stânga|to the left;la dreapta|to the right;Cât costă?|How much is it?;Nota, vă rog|The bill, please")]]},
+es:{name:"Spanish",voice:"es-ES",units:[
+["Hello",P("Hola|Hello;Buenos días|Good morning;Adiós|Goodbye;Gracias|Thank you;Por favor|Please")],
+["Food",P("agua|water;pan|bread;queso|cheese;Quiero un café|I want a coffee;una manzana|an apple")],
+["Around town",P("¿Dónde está la estación?|Where is the station?;a la izquierda|to the left;a la derecha|to the right;¿Cuánto cuesta?|How much is it?")]]},
+fr:{name:"French",voice:"fr-FR",units:[
+["Hello",P("Bonjour|Hello;Bonsoir|Good evening;Au revoir|Goodbye;Merci|Thank you;S’il vous plaît|Please")],
+["Food",P("l’eau|water;le pain|bread;le fromage|cheese;Je voudrais un café|I would like a coffee;une pomme|an apple")],
+["Around town",P("Où est la gare ?|Where is the station?;à gauche|to the left;à droite|to the right;C’est combien ?|How much is it?")]]},
+it:{name:"Italian",voice:"it-IT",units:[
+["Hello",P("Ciao|Hi;Buongiorno|Good morning;Arrivederci|Goodbye;Grazie|Thank you;Per favore|Please")],
+["Food",P("acqua|water;pane|bread;formaggio|cheese;Vorrei un caffè|I would like a coffee;una mela|an apple")],
+["Around town",P("Dov’è la stazione?|Where is the station?;a sinistra|to the left;a destra|to the right;Quanto costa?|How much is it?")]]}};
+const KEY="lingoBuddy";
+let S={lang:"ro",xp:0,streak:0,last:"",done:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toDateString()};
+const app=document.getElementById("app");
+const el=(h,f)=>{app.innerHTML=h;app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>f(b.dataset.a,b));scrollTo(0,0)};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function buddy(mood="happy",cls=""){
+const sad=mood=="sad",k="#3a2430";
+const spikes=Array.from({length:27},(_,i)=>{const a=Math.PI*(.85+i/26*1.3),d=i%2?66:52;return `${(80+Math.cos(a)*d).toFixed()},${(92+Math.sin(a)*d).toFixed()}`}).join(" ");
+return `<svg class="miri ${mood} ${cls}" viewBox="0 0 160 160" role="img" aria-label="Miri the hedgehog"><ellipse class="shade" cx="80" cy="150" rx="44" ry="6"/><g class="body">
+<polygon points="${spikes} 126,132 34,132" fill="#8a5348" stroke="#8a5348" stroke-width="8" stroke-linejoin="round"/>
+<ellipse cx="62" cy="144" rx="13" ry="8" fill="#d99b7c"/><ellipse cx="98" cy="144" rx="13" ry="8" fill="#d99b7c"/>
+<ellipse cx="80" cy="101" rx="46" ry="44" fill="#ffe8cf"/>
+<g class="eyes"><ellipse cx="62" cy="90" rx="8" ry="10" fill="${k}"/><ellipse cx="98" cy="90" rx="8" ry="10" fill="${k}"/><g fill="#fff"><circle cx="65" cy="86" r="3.5"/><circle cx="101" cy="86" r="3.5"/></g></g>
+<g fill="#ff8f8f" opacity=".6"><ellipse cx="49" cy="107" rx="9" ry="6"/><ellipse cx="111" cy="107" rx="9" ry="6"/></g>
+<ellipse cx="80" cy="104" rx="7" ry="5" fill="${k}"/>
+<path d="${sad?"M70 122Q80 113 90 122":"M68 114Q80 130 92 114"}" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="38" cy="122" rx="9" ry="13" fill="#d99b7c" transform="rotate(30 38 122)"/><g class="arm"><ellipse cx="124" cy="118" rx="9" ry="14" fill="#d99b7c" transform="rotate(-35 124 118)"/></g></g>
+${mood=="happy"&&cls?'<g class="spark" fill="#f5b700"><path d="M18 30l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM140 20l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>':""}</svg>`}
+const DAILY=5;
+const EN={s:["I","You","He","She","We","They"],v:[["eat","eats"],["drink","drinks"],["want","wants"],["have","has"],["see","sees"],["buy","buys"]],
+o:["an apple|bread|cheese|a pear|soup|fish","water|milk|coffee|tea|juice","a dog|a cat|a book|a car|a house","a horse|a tree"].join("|").split("|"),t:["","today","now"]};
+// which objects (by position above) fit each verb
+const FIT=[[0,1,2,3,4,5],[6,7,8,9,10],[0,1,2,3,4,5,6,7,8,9,10],[11,12,13,14,15],[11,12,15,16,17],[0,1,7,13]];
+const G={
+ro:["Eu|Tu|El|Ea|Noi|Ei","mănânc,mănânci,mănâncă,mâncăm,mănâncă|beau,bei,bea,bem,beau|vreau,vrei,vrea,vrem,vor|am,ai,are,avem,au|văd,vezi,vede,vedem,văd|cumpăr,cumperi,cumpără,cumpărăm,cumpără","un măr|pâine|brânză|o pară|supă|pește|apă|lapte|cafea|ceai|suc|un câine|o pisică|o carte|o mașină|o casă|un cal|un copac","|azi|acum","nu"],
+es:["Yo|Tú|Él|Ella|Nosotros|Ellos","como,comes,come,comemos,comen|bebo,bebes,bebe,bebemos,beben|quiero,quieres,quiere,queremos,quieren|tengo,tienes,tiene,tenemos,tienen|veo,ves,ve,vemos,ven|compro,compras,compra,compramos,compran","una manzana|pan|queso|una pera|sopa|pescado|agua|leche|café|té|zumo|un perro|un gato|un libro|un coche|una casa|un caballo|un árbol","|hoy|ahora","no"],
+fr:["Je|Tu|Il|Elle|Nous|Ils","mange,manges,mange,mangeons,mangent|bois,bois,boit,buvons,boivent|veux,veux,veut,voulons,veulent|ai,as,a,avons,ont|vois,vois,voit,voyons,voient|achète,achètes,achète,achetons,achètent","une pomme|du pain|du fromage|une poire|de la soupe|du poisson|de l’eau|du lait|du café|du thé|du jus|un chien|un chat|un livre|une voiture|une maison|un cheval|un arbre","|aujourd’hui|maintenant",""],
+it:["Io|Tu|Lui|Lei|Noi|Loro","mangio,mangi,mangia,mangiamo,mangiano|bevo,bevi,beve,beviamo,bevono|voglio,vuoi,vuole,vogliamo,vogliono|ho,hai,ha,abbiamo,hanno|vedo,vedi,vede,vediamo,vedono|compro,compri,compra,compriamo,comprano","una mela|pane|formaggio|una pera|zuppa|pesce|acqua|latte|caffè|tè|succo|un cane|un gatto|un libro|una macchina|una casa|un cavallo|un albero","|oggi|adesso","non"]};
+function generate(){
+const [su,vb,ob,tm,no]=G[S.lang],rnd=n=>Math.random()*n|0,out=new Map();
+const miss=(S.miss||{})[S.lang]||{},weak=(S.weak||{})[S.lang]||{};
+for(const [t,[en,v]] of mix(Object.entries(miss)).slice(0,3))out.set(t,[t,en,v]);
+const pool=[0,1,2,3,4,5].flatMap(v=>Array(1+Math.min(weak[v]||0,4)).fill(v));
+while(out.size<6){
+const a=rnd(6),v=pool[rnd(pool.length)],o=FIT[v][rnd(FIT[v].length)],t=rnd(3),neg=no&&Math.random()<.3,third=a==2||a==3;
+let subj=su.split("|")[a],verb=vb.split("|")[v].split(",")[[0,1,2,2,3,4][a]];
+if(S.lang=="fr"&&a==0&&/^a/.test(verb)){subj="J’"+verb;verb=""}
+const text=[subj,neg?no:"",verb,ob.split("|")[o],tm.split("|")[t]].filter(Boolean).join(" ");
+const en=[EN.s[a],neg?(third?"does not":"do not"):"",EN.v[v][third&&!neg?1:0],EN.o[o],EN.t[t]].filter(Boolean).join(" ");
+out.set(text,[text,en,v])}
+return [...out.values()]}
+const left=()=>S.tok&&S.tok.d==day()?DAILY-S.tok.n:DAILY;
+function start(i){
+if(left()<1)return el(`${buddy("happy")}<h1>Out of acorns</h1><p>You’ve played ${DAILY} lessons today. Miri will bring ${DAILY} fresh acorns after midnight.</p><button class="go" data-a="h">Back to path</button>`,home);
+S.tok={d:day(),n:DAILY-left()+1};save();lesson(i)}
+function learn([t,en,v],ok){
+const m=((S.miss=S.miss||{})[S.lang]=S.miss[S.lang]||{}),k=((S.weak=S.weak||{})[S.lang]=S.weak[S.lang]||{});
+if(!ok)m[t]=[en,v];else delete m[t];
+if(v!==undefined)k[v]=Math.max(0,(k[v]||0)+(ok?-1:1));save()}
+function placement(){
+const U=C[S.lang].units,all=U.flatMap(u=>u[1]);let u=0,n=0,right=0;
+const qs=()=>mix(U[u][1]).slice(0,2);let cur=qs();
+const end=()=>{S.done[S.lang]=Math.max(S.done[S.lang]||0,u);save();
+el(`${buddy("happy","hop")}<h1>All placed!</h1><p>${u==U.length?"You passed every unit. Endless practice is for you.":`Start at “${U[u][0]}”.`}</p><button class="go" data-a="h">Go to my path</button>`,home)};
+const ask=()=>{const w=cur[n],o=mix([w,...mix(all.filter(x=>x!=w)).slice(0,3)]);
+el(`<div class="row"><button data-a="quit" aria-label="Leave test">✕</button><b>Placement test: unit ${u+1} of ${U.length}</b></div><h2>How do you say “${w[1]}”?</h2><div class="opts">${o.map((x,i)=>`<button data-a="${i}">${x[0]}</button>`).join("")}<button data-a="skip">I don’t know</button></div>`,a=>{
+if(a=="quit")return home();
+if(o[a]==w)right++;
+if(++n<2)return ask();
+if(right<2)return end();
+if(++u==U.length)return end();
+n=right=0;cur=qs();ask()})};
+ask()}
+function home(){
+const L=C[S.lang],n=S.done[S.lang]||0,today=S.last==day(),streak=today||S.last==day(-1)?S.streak:0;
+el(`<div class="row stats"><select id="lg" aria-label="Language">${Object.entries(C).map(([k,v])=>`<option value="${k}" ${k==S.lang?"selected":""}>${v.name}</option>`).join("")}</select><span>🔥 ${streak} day streak</span><span>⭐ ${S.xp} XP</span><span title="Lesson tokens left today">🌰 ${left()}/${DAILY}</span></div>
+${buddy(today?"happy":streak?"sad":"happy")}<div class="bubble">${today?"Today’s lesson is done. Bravo!":streak?"Our streak needs a lesson today!":"Ready for your first lesson today?"}</div>
+<div class="banner">${L.name} path</div><button data-a="test" style="margin-bottom:22px">🎯 Take the placement test</button>
+<div class="trail">${L.units.map(([t,w],i)=>`<button class="stop ${i<n?"done":i==n?"now":""}" data-a="${i}" ${i>n?"disabled":""}><i>${i<n?"✓":i==n?"▶":"🔒"}</i><span>${t}<small>${w.length} words and phrases</small></span></button>`).join("")}<button class="stop now" data-a="${L.units.length}"><i>∞</i><span>Endless practice ${((S.extra||{})[S.lang]||0)+1}<small>new mixed sentences, 1 acorn</small></span></button></div>
+${n==L.units.length?"<p>Path complete. Keep going with endless practice.</p>":""}`,a=>a=="test"?placement():start(+a));app.querySelector(".miri").onclick=e=>{const m=e.currentTarget;m.classList.remove("hop");m.getBoundingClientRect();m.classList.add("hop")};
+document.getElementById("lg").onchange=e=>{S.lang=e.target.value;save();home()}}
+const clean=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f?!.,¿’']/g,"").trim();
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang=C[S.lang].voice;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith(S.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function lesson(i){
+const L=C[S.lang],items=i<L.units.length?L.units[i][1]:generate();
+const q=mix(items).map((w,k)=>({w,type:["mean","pick",w[0].includes(" ")?"build":"type"][k%3]}));
+q.unshift(...items.slice(0,2).map(w=>({w,type:"mean"})));
+let done=0,total=q.length,hearts=5;
+const next=()=>{
+if(!q.length)return finish(i);
+const {w,type}=q[0],[t,en]=w;let ans=null,built=[];
+const tiles=type=="build"?mix(t.split(" ").map((x,k)=>({x,k}))):[];
+const others=mix(items.filter(x=>x!=w)).slice(0,3),opts=mix([w,...others]);
+const head=`<div class="row"><button data-a="quit" aria-label="Leave lesson">✕</button><div class="bar"><i style="width:${done/total*100}%"></i></div><b>🍓 ${hearts}</b></div>`;
+const title=type=="mean"?`What does “${t}” mean?`:type=="pick"?`How do you say “${en}”?`:type=="build"?`Build: “${en}”`:`Type in ${L.name}: “${en}”`;
+const body=type=="build"?`<div class="slot row" id="slot"></div><div class="row">${tiles.map((o,n)=>`<button data-a="t${n}">${o.x}</button>`).join("")}</div>`
+:type=="type"?`<p><input id="in" autocomplete="off" autocapitalize="off" aria-label="Your answer"></p>${S.lang=="ro"?`<div class="row">${[..."ăâîșț"].map(c=>`<button data-a="c${c}">${c}</button>`).join("")}</div>`:""}`
+:`<div class="opts">${opts.map((o,n)=>`<button data-a="o${n}">${o[type=="mean"?1:0]}</button>`).join("")}</div>`;
+let checked=false;
+el(`${head}<h2>${title}</h2>${type=="mean"?`<button data-a="hear">🔊 Listen</button>`:""}${body}<div class="foot"><div id="fb" class="say" aria-live="polite"></div><button class="go" id="ck" data-a="check">Check</button></div>`,(a,b)=>{
+if(a=="quit")return home();
+if(a=="hear")return speak(t);
+if(a=="check")return checked?(hearts?next():fail(i)):check();
+if(checked)return;
+if(a[0]=="o"){ans=opts[+a.slice(1)];app.querySelectorAll(".opts button").forEach(x=>x.classList.toggle("sel",x==b))}
+if(a[0]=="c"){const f=document.getElementById("in");f.value+=a.slice(1);f.focus()}
+if(a[0]=="t"){const o=tiles[+a.slice(1)];built.push({o,b});b.disabled=true;const s=document.createElement("button");s.textContent=o.x;s.onclick=()=>{if(checked)return;built=built.filter(z=>z.o!=o);b.disabled=false;s.remove()};document.getElementById("slot").append(s)}});
+const inp=document.getElementById("in");if(inp)inp.onkeydown=e=>{if(e.key=="Enter")document.getElementById("ck").click()};
+function check(){
+const given=type=="type"?inp.value.trim():type=="build"?built.map(z=>z.o.x).join(" "):ans;
+if(!given||(type=="build"&&built.length<tiles.length))return;
+const ok=type=="build"?given==t:type=="type"?clean(given)==clean(t):given==w;
+checked=true;const cur=q.shift();
+learn(w,ok);if(ok){done++}else{hearts--;q.push(cur)}
+const note=ok&&type=="type"&&given.toLowerCase()!=t.toLowerCase()?` Watch the spelling: ${t}`:"";
+const fb=document.getElementById("fb");
+fb.style.color=ok?"var(--good)":"var(--red)";fb.parentNode.classList.add(ok?"ok":"bad");
+fb.innerHTML=buddy(ok?"happy":"sad",ok?"hop":"")+`<div>${ok?"Correct!"+note:`Not quite. ${t} = ${en}`}</div>`;
+document.getElementById("ck").textContent="Continue";
+if(type!="mean")speak(t);}};
+next()}
+function fail(i){el(`${buddy("sad")}<h1>Out of strawberries</h1><p>Have another go. It gets easier.</p><button class="go" data-a="r">Retry lesson (1 acorn)</button><button data-a="h" style="margin-top:8px">Back to path</button>`,a=>a=="r"?start(i):home())}
+function finish(i){
+if(S.last!=day()){S.streak=S.last==day(-1)?S.streak+1:1;S.last=day()}
+S.xp+=20;if(i<C[S.lang].units.length)S.done[S.lang]=Math.max(S.done[S.lang]||0,i+1);else{S.extra=S.extra||{};S.extra[S.lang]=(S.extra[S.lang]||0)+1}save();
+el(`${buddy("happy","hop")}<h1>Lesson complete!</h1><p>+20 XP<br>🔥 ${S.streak} day streak</p><button class="go" data-a="h">Continue</button>`,home)}
+home();
+</script>
+</body>
+</html>
